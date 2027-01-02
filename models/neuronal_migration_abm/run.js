@@ -506,7 +506,67 @@
     return active;
   }
 
-  /** Mirror of run.build_results: every scenario and sweep in the spec. */
+  /** The spec with another scoring window; everything else is shared. */
+  function withMigrationWindow(spec, window) {
+    return Object.assign({}, spec, {
+      cohorts: Object.assign({}, spec.cohorts, { migration_window: window }),
+    });
+  }
+
+  /** Minimum, median and maximum over the replicates that have a value. */
+  function spread(values) {
+    const present = values.filter((v) => v !== null).sort((a, b) => a - b);
+    if (!present.length) return null;
+    return {
+      min: present[0],
+      median: pyRound(median(present), 4),
+      max: present[present.length - 1],
+    };
+  }
+
+  /** Mirror of run.arrested_neurons_cluster. */
+  function arrestedNeuronsCluster(r) {
+    const th = PATTERN_THRESHOLDS;
+    return (
+      r.band_score !== null &&
+      r.band_score >= th.band_min_band_score &&
+      r.affected_arrested_fraction >= th.band_min_affected_arrested_fraction
+    );
+  }
+
+  /** Mirror of run.build_robustness. */
+  function buildRobustness(spec, defaults) {
+    const replicates = Math.trunc(spec.robustness.replicates);
+    const checks = {};
+    for (const [name, body] of Object.entries(spec.robustness.checks)) {
+      const rows = [];
+      for (const value of body.values) {
+        const mapping = Object.assign({}, body.fixed);
+        let runSpec = spec;
+        if (body.vary === "migration_window") runSpec = withMigrationWindow(spec, value);
+        else mapping[body.vary] = value;
+        const params = paramsFrom(mapping, defaults);
+        const runs = [];
+        for (let rep = 0; rep < replicates; rep++) {
+          runs.push(simulate(runSpec, params, `robustness:${name}:${pyFloatStr(value)}:${rep}`));
+        }
+        const patternCounts = {};
+        for (const r of runs) patternCounts[r.pattern] = (patternCounts[r.pattern] || 0) + 1;
+        rows.push({
+          [body.vary]: value,
+          pattern_counts: patternCounts,
+          clustered_arrest_count: runs.filter(arrestedNeuronsCluster).length,
+          band_score: spread(runs.map((r) => r.band_score)),
+          cortical_plate_fraction: spread(runs.map((r) => r.cortical_plate_fraction)),
+          lamination_fidelity: spread(runs.map((r) => r.lamination_fidelity)),
+        });
+      }
+      checks[name] = { question: body.question, vary: body.vary, fixed: body.fixed, rows };
+    }
+    return { replicates, checks };
+  }
+
+  /** Mirror of run.build_results: every scenario, sweep and robustness check. */
   function buildResults(spec) {
     const defaults = inputDefaults(spec);
     const scenarios = {};
@@ -551,6 +611,7 @@
       pattern_thresholds: PATTERN_THRESHOLDS,
       scenarios,
       sweeps,
+      robustness: buildRobustness(spec, defaults),
     };
   }
 

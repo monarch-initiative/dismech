@@ -47,6 +47,10 @@ Claude Code skills are available in `.claude/skills/`:
   `coarse_binding_basis` on a phenotype bound to a coarse HPO term.
 - **entry-naming**: Use when choosing, reviewing, or changing an entry's `name`,
   including when creating an entry from a stub.
+- **go-process-curation**: Use when adding, reviewing, or removing a GO
+  biological process on a pathophysiology node, especially a cell death term
+  such as `GO:0006915`. A GO process names a program the disease runs, blocks
+  or hijacks; cells dying is an outcome and takes no process term.
 - **[comprehensively-curate-phenotypic-series](.claude/skills/comprehensively-curate-phenotypic-series/SKILL.md)**: Use when
   curating one dismech series (a subtyped entry or a series-like grouping) by
   name, or one OMIM phenotypic series by `OMIMPS:` id, e.g. one assigned by
@@ -2686,6 +2690,32 @@ established-mechanism definition that still `attaches_to` its fever node). See
 [`docs/hypothesis-based-phenotype-algorithms.md`](docs/hypothesis-based-phenotype-algorithms.md)
 and the candidate register in
 [`docs/reports/hypothesis-driven-ehr-case-finding-2026-07-12.md`](docs/reports/hypothesis-driven-ehr-case-finding-2026-07-12.md).
+
+### How Criteria Sets Combine, and Which Phenotype a Criterion Is
+
+`CriteriaSet.minimum_required` counts criteria **within** one set. How the
+sets of a definition combine goes in `Definition.criteria_set_logic`:
+`ALL_OF` (DSM criteria A to E, revised Sapporo), `ANY_OF`
+(alternative pathways, such as seropositive and seronegative NMOSD), `GRADED`
+(each set is a class or certainty level, such as the Mississippi HELLP
+classes) or `WEIGHTED_SCORE` (points totalled across sets, such as
+PARACELSUS).
+
+- **Copy it from the source** and quote the sentence that says how the sets
+  combine. Absent means not recorded, never an implicit `ALL_OF`.
+- **Two or more sets only**; `just check-entity-refs` reports it on one.
+- **Separate published systems are separate definitions**, not sets of one.
+
+A criterion names the phenotype it tests for with `attaches_to`, in the
+`<kind>#<name>` grammar (`phenotypes#Optic Neuritis`). It is a foreign key,
+resolved by `just check-entity-refs`, and a criterion that keeps its own
+`term` must carry that phenotype's binding, id and label alike, because the
+phenotype's binding is the one HPO validates. **A shared CURIE is not a
+match**: NMOSD's "Acute myelitis" criterion and its "Longitudinally Extensive
+Transverse Myelitis" phenotype share `HP:0012486`, and the phenotype is
+narrower. `just list-criteria-item-refs` is the worklist; `--apply` writes
+only criteria whose term *and* wording match one phenotype. See
+[`docs/definition-criteria.md`](docs/definition-criteria.md).
 
 ### Evidence Items
 All evidence must have PMID references and support classification:

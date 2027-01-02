@@ -2,8 +2,9 @@
 """Run the rosacea innate-immune Boolean model.
 
 Reads ``models/rosacea_innate_boolean/spec.yaml``, simulates each scenario to its
-attractor under synchronous update, scans single and paired interventions, and
-writes a deterministic JSON result file.
+attractor under synchronous update, scans every combination of interventions, repeats both
+under the spec's alternative rule readings, and writes a deterministic JSON
+result file.
 
 This model is authored in this repository, not taken from a publication, and it
 is NOT wired to ``dismech-perturb``: that runner executes SBML through tellurium
@@ -203,6 +204,63 @@ class BooleanModel:
         return [name for name in self.output_names if state[name]]
 
 
+def with_rule(spec: dict, name: str, rule: str) -> dict:
+    """The spec with one computed node's rule replaced."""
+    if name not in spec["rules"]:
+        raise KeyError(f"rule alternative replaces unknown rule {name!r}")
+    rules = {**spec["rules"], name: {**spec["rules"][name], "rule": rule}}
+    return {**spec, "rules": rules}
+
+
+def scan_interventions(model: BooleanModel) -> dict:
+    """Every combination of interventions, against the spec's scan scenario."""
+    scan_key = model.spec["intervention_scan_scenario"]
+    scan_inputs = model.spec["scenarios"][scan_key]["active_inputs"]
+    baseline = model.run(scan_inputs)
+    baseline_active = model.active_outputs(baseline["state"])
+    combos = [
+        combo
+        for size in range(len(model.interventions) + 1)
+        for combo in itertools.combinations(model.interventions, size)
+    ]
+
+    scan = {}
+    for combo in combos:
+        run = model.run(scan_inputs, combo)
+        active = model.active_outputs(run["state"])
+        scan["+".join(combo) if combo else "none"] = {
+            "interventions": list(combo),
+            "active_phenotypes": active,
+            "cleared": [p for p in baseline_active if p not in active],
+            "persisting": [p for p in baseline_active if p in active],
+        }
+    return {
+        "scenario": scan_key,
+        "baseline_active_phenotypes": baseline_active,
+        "results": scan,
+    }
+
+
+def build_rule_alternatives(spec: dict) -> dict:
+    """Rerun the scenarios and the scan under each alternative rule reading."""
+    alternatives = {}
+    for key, body in spec["rule_alternatives"].items():
+        model = BooleanModel(with_rule(spec, body["replaces"], body["rule"]))
+        alternatives[key] = {
+            "label": body["label"],
+            "replaces": body["replaces"],
+            "rule": body["rule"],
+            "scenario_phenotypes": {
+                name: model.active_outputs(
+                    model.run(scenario.get("active_inputs") or [])["state"]
+                )
+                for name, scenario in spec["scenarios"].items()
+            },
+            "intervention_scan": scan_interventions(model),
+        }
+    return alternatives
+
+
 def build_results(model: BooleanModel) -> dict:
     spec = model.spec
     results: dict = {
@@ -220,7 +278,8 @@ def build_results(model: BooleanModel) -> dict:
             ),
         },
         "scenarios": {},
-        "intervention_scan": {},
+        "intervention_scan": scan_interventions(model),
+        "rule_alternatives": build_rule_alternatives(spec),
     }
 
     for key, scenario in spec["scenarios"].items():
@@ -234,31 +293,30 @@ def build_results(model: BooleanModel) -> dict:
             "state": run["state"],
         }
 
-    scan_key = spec["intervention_scan_scenario"]
-    scan_inputs = spec["scenarios"][scan_key]["active_inputs"]
-    baseline = model.run(scan_inputs)
-    baseline_active = model.active_outputs(baseline["state"])
-    combos: list[tuple[str, ...]] = [()]
-    combos += [(name,) for name in model.interventions]
-    combos += list(itertools.combinations(model.interventions, 2))
-    combos.append(tuple(model.interventions))
-
-    scan = {}
-    for combo in combos:
-        run = model.run(scan_inputs, combo)
-        active = model.active_outputs(run["state"])
-        scan["+".join(combo) if combo else "none"] = {
-            "interventions": list(combo),
-            "active_phenotypes": active,
-            "cleared": [p for p in baseline_active if p not in active],
-            "persisting": [p for p in baseline_active if p in active],
-        }
-    results["intervention_scan"] = {
-        "scenario": scan_key,
-        "baseline_active_phenotypes": baseline_active,
-        "results": scan,
-    }
     return results
+
+
+def render_scan(scan: dict) -> list[str]:
+    lines = []
+    for name, row in scan["results"].items():
+        persisting = ", ".join(row["persisting"]) or "none"
+        lines.append(f"  {name:45} persisting: {persisting}")
+    return lines
+
+
+def render(results: dict) -> str:
+    lines = [results["model_id"]]
+    for scenario in results["scenarios"].values():
+        active = ", ".join(scenario["active_phenotypes"]) or "none"
+        lines += ["", scenario["label"], f"  phenotypes: {active}"]
+    scan = results["intervention_scan"]
+    baseline = ", ".join(scan["baseline_active_phenotypes"])
+    lines += ["", f"Intervention scan on '{scan['scenario']}' (baseline: {baseline})"]
+    lines += render_scan(scan)
+    for body in results["rule_alternatives"].values():
+        lines += ["", f"The same scan if: {body['label']} ({body['replaces']})"]
+        lines += render_scan(body["intervention_scan"])
+    return "\n".join(lines)
 
 
 def main() -> int:
@@ -267,7 +325,12 @@ def main() -> int:
     ap.add_argument(
         "--check", action="store_true", help="fail if committed results are stale"
     )
-    ap.add_argument("--print", dest="show", action="store_true", help="print a summary")
+    ap.add_argument(
+        "--print",
+        dest="show",
+        action="store_true",
+        help="print a summary without writing the results file",
+    )
     args = ap.parse_args()
 
     spec = yaml.safe_load(SPEC_PATH.read_text())
@@ -294,21 +357,12 @@ def main() -> int:
         print(f"{args.output} is current")
         return 0
 
+    if args.show:
+        print(render(results))
+        return 0
+
     args.output.write_text(payload)
     print(f"wrote {args.output}")
-
-    if args.show:
-        for scenario in results["scenarios"].values():
-            active = ", ".join(scenario["active_phenotypes"]) or "none"
-            print(f"\n{scenario['label']}\n  phenotypes: {active}")
-        scan = results["intervention_scan"]
-        print(
-            f"\nIntervention scan on '{scan['scenario']}' "
-            f"(baseline: {', '.join(scan['baseline_active_phenotypes'])})"
-        )
-        for name, row in scan["results"].items():
-            persisting = ", ".join(row["persisting"]) or "none"
-            print(f"  {name:45} persisting: {persisting}")
     return 0
 
 
