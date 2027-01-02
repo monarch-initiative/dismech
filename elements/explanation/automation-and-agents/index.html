@@ -1789,6 +1789,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#merge-queue-builds-go-ahead-of-pull-request-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Merge-queue builds go ahead of pull-request jobs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#requesting-a-review-with-review" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3356,7 +3367,7 @@
   
   
   
-    <a href="../../reports/recon3d-iem-coverage-2026-12-27/" class="md-nav__link">
+    <a href="../../reports/rdc-brugada-conduction/" class="md-nav__link">
       
   
   
@@ -3640,6 +3651,17 @@
     <span class="md-ellipsis">
       
         Derived artifacts are written by exactly one workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#merge-queue-builds-go-ahead-of-pull-request-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Merge-queue builds go ahead of pull-request jobs
       
     </span>
   </a>
@@ -4113,6 +4135,18 @@ See <a href="../../page-build/">Page Build</a>.</p>
 because CI validation must be deterministic, but written <em>only</em> by their
 generating tool.</p>
 <hr />
+<h2 id="merge-queue-builds-go-ahead-of-pull-request-jobs">Merge-queue builds go ahead of pull-request jobs</h2>
+<p>The organisation has 20 GitHub-hosted runners, and GitHub Actions has no job
+priority. To keep runners free for the merge queue, all <code>pull_request</code> builds
+(<code>main.yaml</code>) and automatic Claude reviews (<code>claude-code-review.yml</code>) share ten
+slots, so together they hold at most ten runners. Each slot is a job-level
+concurrency group picked by the last digit of the PR number, with <code>queue: max</code>
+so waiting jobs line up instead of cancelling each other.</p>
+<p>A PR check shown as pending may therefore be waiting for a slot, not for a
+runner. Merge-queue builds, builds of <code>main</code>, <code>/review</code> comments and dispatched
+reviews take no slot. GitHub keeps up to 100 jobs waiting per slot and cancels
+any beyond that. To change the cap, edit the slot names in both workflows;
+<code>tests/test_main_ci_concurrency.py</code> checks that they agree.</p>
 <h2 id="requesting-a-review-with-review">Requesting a review with <code>/review</code></h2>
 <p>An <code>OWNER</code>, <code>MEMBER</code> or <code>COLLABORATOR</code> can comment exactly <code>/review</code> on a PR to
 run <code>claude-code-review.yml</code> on demand. Since #18311 the request gets a status
@@ -4462,6 +4496,11 @@ lifecycle, and head-repository guards as the agent regardless of author:
 <code>isCrossRepository</code> must be explicitly false. It also defers while checks
 reported on the PR are unfinished. It never marks ready, approves, or merges a
 PR into main.</p>
+<p>A sweep examines only PRs GitHub reports as conflicting. It lists the open PRs
+twice, because the first listing after a merge to <code>main</code> mostly answers
+<code>UNKNOWN</code>; PRs still <code>UNKNOWN</code> are counted in the run summary and wait for the
+next sweep. A PR that changed no supported cache file cannot have a repairable
+conflict, so it is deferred from the local commit data without an API call.</p>
 <p>Agent tending waits for this run's cache job. Cache sweeps serialize with
 <code>cancel-in-progress: false</code>, so an earlier sweep can add queueing time before
 this run's own repair job, whose execution is limited to 20 minutes. A delayed
