@@ -24,6 +24,12 @@ base entry. Be thorough and cite primary literature (PMID preferred) for all cla
 For each section, **suggested databases/resources** are listed. These are the first places
 you should search for information on each topic.
 
+Write each web search as a few plain words, the way a person would type it into a
+search engine: no field tags such as [Gene] or [Title/Abstract], no date ranges, no
+"site:" limits, and no AND/OR. Never search for an identifier on its own, such as the
+MONDO ID or OMIM number: a bare number finds unrelated pages. Search the disease name
+or gene symbol instead.
+
 ---
 
 ### 1. Disease Information

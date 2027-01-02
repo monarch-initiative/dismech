@@ -24,6 +24,13 @@ from dismech.research_anchors import (
 
 ROOT = Path(__file__).parent.parent
 TEMPLATE = ROOT / "templates" / "disease_pathophysiology_research.md"
+#: The disease templates that carry the identity anchors, so both are held to
+#: the variable contract below. ``..._asta.md`` is deliberately absent: Asta
+#: takes a bare topic string and passes only ``disease_name``.
+ANCHOR_TEMPLATES = (
+    TEMPLATE,
+    ROOT / "templates" / "disease_pathophysiology_research_short.md",
+)
 RECIPES = ("research-disorder", "research-disorder-cyberian-codex")
 
 MRD64 = "MONDO:0030934"
@@ -236,11 +243,12 @@ def test_cli_prints_one_var_per_line(tmp_path, monkeypatch, capsys):
     ]
 
 
-def test_template_renders_with_exactly_the_variables_the_recipes_pass():
+@pytest.mark.parametrize("path", ANCHOR_TEMPLATES, ids=lambda p: p.name)
+def test_template_renders_with_exactly_the_variables_the_recipes_pass(path):
     """A template variable no recipe passes makes the client refuse the run."""
     from deep_research_client.templates import TemplateManager
 
-    template = TEMPLATE.read_text()
+    template = path.read_text()
     variables = {"disease_name": "X", "mondo_id": MRD64, "category": "Genetic"}
     variables.update(IdentityAnchors(causal_genes=("ZNF292",)).template_vars())
     assert TemplateManager().get_template_variables(template) == set(variables)

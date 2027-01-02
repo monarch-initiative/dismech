@@ -15,6 +15,13 @@ Nothing else stops such a file being committed as an entry's deep-research
 report, and a from-memory answer is exactly the unsourced text the
 deep-research step exists to replace. So this check refuses it.
 
+It also refuses a run that gathered web sources and wrote a report citing none
+of them, for providers that record those counts (Unsloth Studio). Studio can
+mark such a run completed -- a local model once wrote, as its whole report, a
+request for another tool call in its own tool-call syntax -- so the client
+writes no ``answer_status`` and exits 0. See
+``dismech.research_reports.unsuccessful_reason`` for the exact rule.
+
 Why this needs a whole-tree sweep
 ---------------------------------
 The PRs that add a report touch ``research/`` and ``kb/``, which no
@@ -41,7 +48,7 @@ import sys
 from collections.abc import Iterable
 from pathlib import Path
 
-from dismech.research_reports import report_is_unsuccessful
+from dismech.research_reports import report_unsuccessful_reason
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RESEARCH_DIR = ROOT / "research"
@@ -61,9 +68,19 @@ def candidate_reports(research_dir: Path) -> Iterable[Path]:
         yield path
 
 
+def find_unsuccessful_with_reasons(research_dir: Path) -> list[tuple[Path, str]]:
+    """Return each report under ``research_dir`` that is not a finished report, with why."""
+    found = []
+    for path in candidate_reports(research_dir):
+        reason = report_unsuccessful_reason(path)
+        if reason is not None:
+            found.append((path, reason))
+    return found
+
+
 def find_unsuccessful(research_dir: Path) -> list[Path]:
-    """Return the reports under ``research_dir`` marked ``answer_status: unsuccessful``."""
-    return [path for path in candidate_reports(research_dir) if report_is_unsuccessful(path)]
+    """Return the reports under ``research_dir`` that are not finished reports."""
+    return [path for path, _ in find_unsuccessful_with_reasons(research_dir)]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -82,24 +99,24 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     checked = sum(1 for _ in candidate_reports(args.research_dir))
-    found = find_unsuccessful(args.research_dir)
+    found = find_unsuccessful_with_reasons(args.research_dir)
     if not found:
-        print(f"OK: none of {checked} research file(s) is marked answer_status: unsuccessful.")
+        print(f"OK: none of {checked} research file(s) is an unsuccessful run.")
         return 0
 
     print(
-        "These files are deep-research runs that produced no report "
-        "(answer_status: unsuccessful).\n"
-        "The provider answered from memory, declined, or marked its report "
-        "incomplete. Delete each one,\nwith its .citations.md sidecar and "
-        "_artifacts/ directory, and re-run or use another provider.\n"
+        "These files are deep-research runs that produced no report: the "
+        "provider marked them\nanswer_status: unsuccessful, or the run "
+        "gathered sources and the report cites none of them.\n"
+        "Delete each one, with its .citations.md sidecar and _artifacts/ "
+        "directory, and re-run\nor use another provider.\n"
     )
-    for path in found:
+    for path, reason in found:
         try:
             shown = path.relative_to(ROOT)
         except ValueError:
             shown = path
-        print(f"  {shown}")
+        print(f"  {shown}  ({reason})")
     print(f"\n{len(found)} unsuccessful run(s) among {checked} research file(s).")
     return 1
 

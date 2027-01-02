@@ -95,7 +95,7 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from dismech.research_reports import report_is_unsuccessful
+from dismech.research_reports import report_unsuccessful_reason
 
 # MONDO's "disease has basis in dysfunction of" relation, which links a disease
 # term to the HGNC gene(s) whose disruption causes it.
@@ -1605,12 +1605,12 @@ def main(argv: list[str] | None = None) -> int:
     # to vet: its text is a from-memory answer, a refusal, or a self-declared
     # incomplete draft. Refuse before opening MONDO, as with the other
     # can't-give-a-verdict cases.
-    if report_is_unsuccessful(Path(args.report)):
+    unsuccessful = report_unsuccessful_reason(Path(args.report))
+    if unsuccessful is not None:
         parser.exit(
             2,
-            f"error: {args.report} is marked answer_status: unsuccessful -- the "
-            "provider did not produce a report. Delete it and re-run, or use "
-            "another provider.\n",
+            f"error: {args.report} is not a finished report ({unsuccessful}). "
+            "Delete it and re-run, or use another provider.\n",
         )
 
     # Open MONDO first (the local build, or OLS without it): without it there
