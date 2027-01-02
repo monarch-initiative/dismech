@@ -38,6 +38,31 @@ concurrency:
 jobs:
   test:
 
+    # Leave runners free for the merge queue. GitHub has no job priority, and the
+    # org has 20 runners, so PR-level jobs could hold most of them while merge_group
+    # builds waited. All pull_request builds and Claude reviews share ten slots, one
+    # job per slot, chosen by the last digit of the PR number; a job waiting for a
+    # slot holds no runner. claude-code-review.yml uses the same slot names shifted
+    # by five, so a PR's own build and review do not wait for each other.
+    # merge_group and push builds get a group of their own and are never held back.
+    # `queue: max` is required: without it a newer PR's job would cancel the one
+    # already waiting for the slot.
+    concurrency:
+      group: >-
+        ${{ github.event_name == 'pull_request' && (
+        endsWith(github.event.pull_request.number, '0') && 'pr-runner-slot-0' ||
+        endsWith(github.event.pull_request.number, '1') && 'pr-runner-slot-1' ||
+        endsWith(github.event.pull_request.number, '2') && 'pr-runner-slot-2' ||
+        endsWith(github.event.pull_request.number, '3') && 'pr-runner-slot-3' ||
+        endsWith(github.event.pull_request.number, '4') && 'pr-runner-slot-4' ||
+        endsWith(github.event.pull_request.number, '5') && 'pr-runner-slot-5' ||
+        endsWith(github.event.pull_request.number, '6') && 'pr-runner-slot-6' ||
+        endsWith(github.event.pull_request.number, '7') && 'pr-runner-slot-7' ||
+        endsWith(github.event.pull_request.number, '8') && 'pr-runner-slot-8' ||
+        endsWith(github.event.pull_request.number, '9') && 'pr-runner-slot-9'
+        ) || github.run_id }}
+      queue: max
+
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -195,6 +220,8 @@ jobs:
               # keeps the whole-KB sweep running if the entity-ref tests are ever
               # moved under the `kb_data` marker.
               - 'src/dismech/entity_refs.py'
+              # The sweep reads every KB file through this loader.
+              - 'src/dismech/yaml_io.py'
               - 'tests/test_data.py'
             schema_generation:
               - 'src/dismech/schema/**'
@@ -417,6 +444,14 @@ jobs:
 
       - name: Install project
         run: uv sync --dev --group export
+
+      # Most whole-repo gates below are separate processes that each parse all of
+      # kb/ (~45s apiece on this runner, nearly all of it YAML parsing). Sharing
+      # the parses means a file is parsed once per job and unpickled after that.
+      # Every gate still runs in full. The directory is this job's own and is
+      # never saved between runs. See PARSE_CACHE_ENV in src/dismech/yaml_io.py.
+      - name: Share parsed YAML between steps
+        run: echo "DISMECH_PARSE_CACHE_DIR=$RUNNER_TEMP/dismech-parse-cache" >> "$GITHUB_ENV"
 
       # Persist OAK's ontology SQLite cache across runs so term validation does
       # not re-download whole ontologies from the public bbop-sqlite bucket on
@@ -1178,7 +1213,8 @@ jobs:
       # The ungated `check_enum_values.py` step above covers that half of the
       # window for enum values specifically. The "Test changed KB entries" step
       # runs this sweep's per-entry items on the files a PR changes (#18313).
-      # Parallelized with xdist inside `just test-kb`.
+      # Four xdist workers, one per vCPU. The recipe's own `-n auto` counts
+      # physical cores, which is two on this runner, so half of it sat idle.
       - name: Run whole-KB schema-conformance sweep
         if: github.event_name == 'merge_group' || steps.changes.outputs.schema == 'true'
-        run: just test-kb
+        run: just test-kb -n 4
