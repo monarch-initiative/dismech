@@ -114,5 +114,27 @@
         return slices;
     }
 
-    return { addInSlices, facetWindow, pageSlice, rangeLabel, yieldToBrowser };
+    // Use the same numeric, case-insensitive order at build time and in the UI.
+    const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+    const compareDisorderNames = (a, b) => collator.compare(a.name || '', b.name || '');
+
+    function facetCounts(records, facets) {
+        const counts = {};
+        for (const { field } of facets) {
+            const values = Object.create(null);
+            for (const record of records) {
+                const raw = record[field];
+                for (const value of Array.isArray(raw) ? raw : [raw]) {
+                    if (value) values[value] = (values[value] || 0) + 1;
+                }
+            }
+            counts[field] = values;
+        }
+        return counts;
+    }
+
+    return {
+        pageSize: 25, facetLimit: 8, compareDisorderNames, facetCounts,
+        addInSlices, facetWindow, pageSlice, rangeLabel, yieldToBrowser,
+    };
 });

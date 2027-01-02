@@ -14,6 +14,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import MiniSearch from 'minisearch';
+import { runInNewContext } from 'node:vm';
+import pagination from '../../app/browse_pagination.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..', '..');
@@ -105,59 +107,17 @@ function nameBoost(queryLower, nameLower) {
     return 1;
 }
 
+const indexSource = readFileSync(join(root, 'app', 'disorder_search.js'), 'utf8');
+const disorderSearch = runInNewContext(indexSource + '\nDisorderSearch', { MiniSearch });
+
 function buildIndex(data, schema) {
-    const searchableFields = schema.searchableFields || [];
-
-    const documents = data.map((record, idx) => {
-        const doc = { _id: idx };
-        for (const field of searchableFields) {
-            const value = record[field];
-            if (Array.isArray(value)) {
-                doc[field] = value.join(' ');
-            } else {
-                doc[field] = value || '';
-            }
-        }
-        return doc;
-    });
-
-    const miniSearch = new MiniSearch({
-        fields: searchableFields,
-        idField: '_id',
-        storeFields: ['name'],
-        tokenize: (text) => text.toLowerCase().split(SEARCH_TOKEN_SPLIT).filter((t) => t.length > 1),
-        searchOptions: {
-            boost: schema.fieldBoosts || {},
-            prefix: true,
-            fuzzy: 0.2,
-            combineWith: 'AND',
-            weights: { fuzzy: 0.45, prefix: 0.75 },
-        },
-    });
-
-    miniSearch.addAll(documents);
-    return miniSearch;
+    const index = disorderSearch.createIndex(schema);
+    data.forEach((record, id) => index.add(disorderSearch.documentFor(record, id, schema.searchableFields)));
+    return index;
 }
 
-// ---------------------------------------------------------------------------
-// Search helper that mirrors filter() in app/index.html
-// ---------------------------------------------------------------------------
-
-function search(miniSearch, data, query) {
-    const queryLower = query.toLowerCase().trim();
-    const searchResults = miniSearch.search(query, {
-        boostDocument: (_id, _term, storedFields) =>
-            nameBoost(queryLower, (storedFields?.name || '').toLowerCase()),
-    });
-
-    // Sort by score descending (MiniSearch already does this, but be explicit)
-    searchResults.sort((a, b) => b.score - a.score);
-
-    return searchResults.map((r) => ({
-        name: data[r.id].name,
-        score: r.score,
-        id: r.id,
-    }));
+function search(index, data, query) {
+    return Array.from(disorderSearch.search(index, query), hit => ({ ...hit, name: data[hit.id].name }));
 }
 
 // ---------------------------------------------------------------------------
@@ -175,6 +135,19 @@ before(() => {
 describe('search data loading', () => {
     it('loads a reasonable number of disorders', () => {
         assert.ok(data.length > 50, `Expected >50 disorders, got ${data.length}`);
+    });
+
+    it('ships the same first page and leading facet counts as the full catalog', () => {
+        const script = readFileSync(join(root, 'app', 'first_page.js'), 'utf8');
+        const preview = JSON.parse(extractWindowJson(script, 'window.disorderFirstPage = '));
+        assert.equal(preview.total, data.length);
+        const firstPage = [...data].sort(pagination.compareDisorderNames).slice(0, pagination.pageSize);
+        assert.deepEqual(preview.records, firstPage);
+        const counts = pagination.facetCounts(data, schema.facets);
+        for (const { field } of schema.facets) {
+            const top = Object.entries(counts[field]).sort((a, b) => b[1] - a[1]).slice(0, pagination.facetLimit);
+            assert.deepEqual(preview.counts[field], Object.fromEntries(top));
+        }
     });
 
     it('schema has fieldBoosts configured', () => {
@@ -373,7 +346,7 @@ describe('search config stays in sync across the browsers', () => {
     // carry their own copy of this MiniSearch configuration. The apostrophe bug
     // this suite now guards against was present in all three, and a "keep in
     // sync" comment is not a mechanism — this is.
-    const BROWSERS = ['index.html', join('models', 'index.html'), join('discussions', 'index.html')];
+    const BROWSERS = ['disorder_search.js', join('models', 'index.html'), join('discussions', 'index.html')];
 
     function extractSearchConfig(html) {
         const grab = (re) => {
@@ -400,22 +373,22 @@ describe('search config stays in sync across the browsers', () => {
         const declared = configs[0][1].tokenSplit[0];
         assert.ok(
             declared.includes(SEARCH_TOKEN_SPLIT.source),
-            `app/index.html declares ${declared}, this test uses /${SEARCH_TOKEN_SPLIT.source}/`
+            `Disorder search declares ${declared}, this test uses /${SEARCH_TOKEN_SPLIT.source}/`
         );
     });
 
     it('the browsers use the same boost constants as this test', () => {
         // nameBoost() above is a transcription, not an import — the browsers are
         // standalone HTML with no module boundary to import across. Compare the
-        // numbers so a retuned constant cannot land in one copy only.
+        // numbers so a changed constant cannot land in one copy only.
         // In source order: the exact-match tier (50), the prefix tier (floor 3,
         // scale 30), the substring tier (base 1, scale 2), the no-match tier (1).
         const expected = ['50', '3', '30', '1', '2', '1'];
         const numbers = configs[0][1].boostTiers.join(' ').match(/\d+(\.\d+)?/g);
-        assert.deepEqual(numbers, expected, `app/index.html: got ${JSON.stringify(numbers)}`);
+        assert.deepEqual(numbers, expected, `Disorder search: got ${JSON.stringify(numbers)}`);
 
         // ...and that nameBoost() above, which is a transcription of that same
-        // logic, was retuned along with it. Without this the guard would stay
+        // logic, was updated along with it. Without this the guard would stay
         // green while the transcription and the browsers drifted apart.
         const transcribed = nameBoost.toString().match(/\d+(\.\d+)?/g);
         assert.deepEqual(transcribed, expected, `nameBoost(): got ${JSON.stringify(transcribed)}`);
