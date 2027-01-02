@@ -2193,6 +2193,14 @@ update-shared-disease-term-baseline:
 list-disconnected-phenotypes *args="":
     uv run python scripts/check_disconnected_phenotypes.py {{args}}
 
+# Report-only (exit 0): a string match, so a lead to read, and a lower bound.
+# --format tsv. #21635.
+#
+# Phenotype rows that only restate the entry's disease.
+[group('QC')]
+list-restated-disease-phenotypes *args="":
+    uv run python scripts/check_restated_disease_phenotypes.py {{args}}
+
 # Report-only (exit 0): evidence is `recommended`, and each row needs its own
 # judgement, so do not autofill. --with-frequency, --format list/tsv. #22288.
 #
