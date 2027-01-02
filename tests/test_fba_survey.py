@@ -295,21 +295,3 @@ def test_committed_survey_matches_its_inputs():
     summary = json.loads((REPO_ROOT / full_run.OUTPUT / "summary.json").read_text())
     assert summary["provenance"] == full_run.provenance(plan, REPO_ROOT)
     assert set(summary["models"]) == set(plan["models"])
-
-
-def test_the_leads_table_keeps_its_header_when_the_last_lead_is_fixed(tmp_path: Path):
-    out = tmp_path / full_run.OUTPUT
-    out.mkdir(parents=True)
-    header = "\t".join(full_run.lead_columns(["Recon3D"])) + "\n"
-    (out / full_run.LEADS_TABLE).write_text(header, encoding="utf-8")
-    (out / "summary.json").write_text(
-        '{"reviewed_curation_leads": 1, "provenance": {}, "models": {"Recon3D": {}}}',
-        encoding="utf-8",
-    )
-    path = tmp_path / full_run.LEADS
-    path.parent.mkdir(parents=True)
-    path.write_text("leads: []\n", encoding="utf-8")
-
-    assert full_run.refresh_leads(tmp_path) == []
-    assert (out / full_run.LEADS_TABLE).read_text(encoding="utf-8") == header
-    assert '"reviewed_curation_leads": 0' in (out / "summary.json").read_text()

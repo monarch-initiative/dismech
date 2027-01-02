@@ -452,20 +452,6 @@ def lead_rows(
     ]
 
 
-def lead_columns(models: Iterable[str]) -> list[str]:
-    """The leads table's columns, which it needs even when every lead is fixed.
-
-    >>> lead_columns(["Recon3D"])[5:9]
-    ['direction', 'not_genes', 'Recon3D', 'kb_file']
-    """
-    return [
-        *("entry", "kind", "gene", "biomarker", "metabolite", "direction"),
-        "not_genes",
-        *models,
-        *("kb_file", "reference", "quote", "entry_has", "problem"),
-    ]
-
-
 def refresh_leads(root: Path) -> list[str]:
     """Rewrite the leads table after an edit, keeping the committed model verdicts.
 
@@ -482,11 +468,7 @@ def refresh_leads(root: Path) -> list[str]:
     reviewed = safe_load_path(root / LEADS)["leads"]
     unscored = [" ".join(k) for k in map(lead_key, reviewed) if k not in verdicts]
     if not unscored:
-        write_table(
-            out / LEADS_TABLE,
-            lead_rows(reviewed, verdicts),
-            lead_columns(summary["models"]),
-        )
+        write_table(out / LEADS_TABLE, lead_rows(reviewed, verdicts))
         summary["reviewed_curation_leads"] = len(reviewed)
         summary["provenance"]["leads_sha256"] = _sha256(root / LEADS)
         _write_summary(out, summary)
@@ -529,7 +511,7 @@ def write(root: Path, found: dict[str, Any]) -> dict[str, Any]:
         }
         for i, lead in enumerate(reviewed)
     }
-    write_table(out / LEADS_TABLE, lead_rows(reviewed, verdicts), lead_columns(found))
+    write_table(out / LEADS_TABLE, lead_rows(reviewed, verdicts))
     write_table(
         out / "direction_conflicts.tsv",
         [

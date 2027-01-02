@@ -19,7 +19,6 @@ diseases:
 - Guanidinoacetate_Methyltransferase_Deficiency
 - Holocarboxylase_Synthetase_Deficiency
 - Homocystinuria
-- Homocystinuria_Due_to_MTHFR_Deficiency
 - Isobutyryl-CoA_Dehydrogenase_Deficiency
 - Isovaleric_Acidemia
 - L-2-Hydroxyglutaric_Aciduria
@@ -96,8 +95,7 @@ newborn screening workflows and NICU practice.
 - [x] D-2-Hydroxyglutaric Aciduria - `D-2-Hydroxyglutaric_Aciduria.yaml`
 - [x] L-2-Hydroxyglutaric Aciduria - `L-2-Hydroxyglutaric_Aciduria.yaml`
 - [x] Tyrosinemia Type I - `Tyrosinemia_Type_I.yaml`
-- [x] Homocystinuria due to CBS deficiency - `Homocystinuria.yaml`
-- [x] Homocystinuria due to MTHFR deficiency - `Homocystinuria_Due_to_MTHFR_Deficiency.yaml`
+- [x] Homocystinuria - `Homocystinuria.yaml`
 - [x] Nonketotic Hyperglycinemia - `Nonketotic_Hyperglycinemia.yaml`
 - [x] Guanidinoacetate Methyltransferase Deficiency - `Guanidinoacetate_Methyltransferase_Deficiency.yaml`
 
