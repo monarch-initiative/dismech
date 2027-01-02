@@ -136,6 +136,16 @@ Every new disorder entry needs a committed deep-research report. `/curate` uses 
 unless you name another provider (`/curate Cholera using openscientist`). The `claude_code` provider
 needs no separate key: it reuses your Claude Code login.
 
+**Where no provider can run, the fallback is a cited literature sweep, not no research.** An
+agent working where no key is set and no provider CLI is signed in -- a cloud container, say --
+commits its own search as `research/<Slug>-literature-sweep-<agent>.md`: the queries it ran, what
+each source says, which claims it carries into the entry and which it decided against, with every
+PMID fetched into `references_cache/` as usual. This is weaker than a provider run and must not be
+presented as one; what it buys is that a reviewer can check the entry against a written record,
+and that a thin sweep is distinguishable from an unresearched entry. Say in the PR body that you
+took this route and why no provider was available. 23 such reports are already committed under
+`research/`.
+
 For comprehensive biomedical literature research, we recommend **Edison Scientific (falcon)**:
 
 1. Create an account at [platform.edisonscientific.com](https://platform.edisonscientific.com/)
